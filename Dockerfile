@@ -1,9 +1,10 @@
 # Use Python 3.11 slim image
 FROM python:3.11-slim
 
-# Install system dependencies including mkcert
+# Install system dependencies including mkcert and curl
 RUN apt-get update && apt-get install -y \
     wget \
+    curl \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
@@ -21,8 +22,8 @@ COPY requirements.txt .
 # Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the application code and startup script
-COPY main.py startup.sh ./
+# Copy the application code and startup scripts
+COPY main.py startup.sh startup.py ./
 
 # Create certificates directory
 RUN mkdir -p /app/certs
@@ -33,5 +34,5 @@ RUN mkdir -p /app/certs
 # Expose HTTPS port
 EXPOSE 443
 
-# Run the startup script that generates certificates and starts the app
-CMD ["./startup.sh"]
+# Run the Python startup script that generates certificates and starts the app
+CMD ["python3", "startup.py"]
